@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caption Lab</title>
+<meta name="claude:search" content="A prompt-testing workbench for writing Instagram captions for a small cocktail bitters brand. You edit the instructions given to Claude, generate three captions for a product and occasion, and run a test suite that scores every caption with automatic checks and an AI judge. A two-panel lab bench under a green header, with a scoreboard and run history. Also called a prompt playground or eval harness.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121813);--ink:light-dark(#1b1b1b,#e8ece6);--mut:light-dark(#5d5a55,#a9b0a6);--card:light-dark(#f6f3ee,#1b231c);--line:light-dark(#e3ddd3,#2e3a2f);--g:#3d5a40;--g2:light-dark(#2b412e,#9cc3a0);--ok:light-dark(#2f6b35,#8fd197);--bad:light-dark(#a23b2a,#f09a8a);--serif:"EB Garamond",Garamond,"Times New Roman",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--g);color:#fff;padding:30px 0 32px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.05;margin:0 0 10px}
+h1{font-size:clamp(36px,5vw,52px)}
+h2{font-size:32px}
+h3{font-size:22px}
+header p{margin:0;max-width:66ch;font-size:17px}
+.bv{font-style:italic;text-decoration:underline;text-underline-offset:3px}
+section{padding:30px 0;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+textarea,input,select{width:100%;font:16px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{min-height:340px;resize:vertical}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--g);background:var(--g);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--g2);border-color:var(--line)}
+button:disabled{opacity:.55;cursor:progress}
+:focus-visible{outline:3px solid #e0a43a;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+.cap{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.cap p{margin:0 0 6px;white-space:pre-wrap}
+.tags{color:var(--g2);font-size:14px;overflow-wrap:anywhere}
+.checks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chk{font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid currentColor}
+.chk.y{color:var(--ok)}.chk.n{color:var(--bad)}
+.note{font-size:14px;color:var(--mut);margin:4px 0 0}
+.big{font-family:var(--serif);font-size:64px;font-weight:600;line-height:1;color:var(--g2)}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:14px}
+.track{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.fill{height:100%;background:var(--g)}
+.fill.low{background:var(--bad)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td button{min-height:36px;padding:0 12px}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+ol.steps{padding-left:22px}ol.steps li{margin-bottom:8px}
+.status{font-size:15px;color:var(--g2);margin-top:10px;min-height:1.5em}
+.hist li{margin-bottom:8px}
+.result{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+@media(max-width:600px){table{font-size:14px}.bar{grid-template-columns:minmax(0,1fr) 46px}.bar .track{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .4s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="w">
+    <h1>Caption Lab</h1>
+    <p>Write the instructions, let Claude draft Instagram captions for <span class="bv">virginiana</span> Bitters, then measure how good they are. Project 1 of your AI development path: <strong>prompting and evals</strong>.</p>
+  </div>
+</header>
+
+<main class="w">
+  <p class="status" id="avail">Connecting to Claude…</p>
+
+  <section>
+    <div class="grid">
+      <div class="panel">
+        <h2>1. The instructions</h2>
+        <p class="hint">This is the <strong>system prompt</strong>: standing instructions Claude follows for every caption. Edit it, then try it or test it.</p>
+        <label for="sys">System prompt</label>
+        <textarea id="sys" spellcheck="true"></textarea>
+        <div class="row"><button class="ghost" id="resetPrompt" type="button">Reset to starting prompt</button></div>
+      </div>
+
+      <div class="panel">
+        <h2>2. Try it</h2>
+        <label for="product">Product</label>
+        <select id="product"></select>
+        <label for="occasion">Occasion or angle</label>
+        <input id="occasion" placeholder="e.g. Holiday market this Saturday" value="Holiday market this Saturday">
+        <div class="row"><button id="gen" type="button" disabled>Write 3 captions</button></div>
+        <p class="status" id="genStatus"></p>
+        <div id="out"></div>
+        <details>
+          <summary>See the request sent to Claude</summary>
+          <p class="hint">This is how the same request looks in code with the Claude API. The system prompt is its own field; your product and occasion go in the user message, followed by fixed format instructions so the code can read the reply.</p>
+          <pre id="req"></pre>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Test suite</h2>
+    <p class="hint">One good caption proves little. An <strong>eval</strong> runs the same prompt against many test cases and scores every result, so you can tell whether a change to the prompt made things better or worse.</p>
+    <div class="grid">
+      <div>
+        <table id="tests">
+          <thead><tr><th>Product</th><th>Occasion</th><th>Score</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="row">
+          <select id="newProduct" aria-label="New test product" style="flex:1 1 180px"></select>
+          <input id="newOccasion" aria-label="New test occasion" placeholder="Occasion" style="flex:2 1 220px">
+          <button class="ghost" id="addTest" type="button">Add test</button>
+        </div>
+        <div class="row"><button id="run" type="button" disabled>Run all tests</button></div>
+        <p class="status" id="runStatus"></p>
+      </div>
+      <div class="panel">
+        <h3>Latest score</h3>
+        <div class="big" id="score">–</div>
+        <p class="hint" id="scoreNote">Run the tests to get a score.</p>
+        <div class="bars" id="bars"></div>
+      </div>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <section>
+    <div class="grid">
+      <div>
+        <h2>Run history</h2>
+        <p class="hint">Each run saves the prompt it used, so you can compare versions and go back to a better one. Saved in this browser only.</p>
+        <ol class="hist" id="hist"></ol>
+      </div>
+      <div>
+        <h2>How the score works</h2>
+        <p>Every caption gets seven checks. Five are plain code, which is fast, free, and never changes its mind:</p>
+        <ul id="checkList"></ul>
+        <p>Two come from an <strong>AI judge</strong>: a second request asks Claude to grade the captions against a rubric. Judges catch things code can't, like tone, but they can be wrong, so read their notes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Exercises</h2>
+    <ol class="steps">
+      <li>Run the test suite with the starting prompt. That score is your <strong>baseline</strong>.</li>
+      <li>Find the check with the lowest bar. Add one rule to the prompt that fixes it, then run again. Did the score go up? Did anything else go down?</li>
+      <li>Run the exact same prompt twice. The scores differ, because Claude's answers vary. That's why you test many cases, not one.</li>
+      <li>Change the voice to something different, such as "dry and witty", and watch the judge's voice score.</li>
+      <li>Add a tricky test, such as Málà Citrus (accented letters) or an occasion that tempts a health claim, like "New Year's resolutions".</li>
+      <li>When you have a prompt you like, copy it from the history. That prompt is the "product"; in a real app it would live in your code.</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+const PRODUCTS = ['#1 Stone Fruit','#2 Orange','#3 House','#5 Chocolate','#6 Scorched Earth',
+  'Allspice','Basil','Black & White Peppercorn','Cassia Cinnamon','Celery','Cranberry','Gentian Root','Graham Cracker','Green Cardamom','Lavender','Lemon Verbena','Málà Citrus','Passion Fruit','Pink Peppercorn','Rosemary','Schizandra Berry','Strawberry','Vanilla','Wormwood'];
+const kind = p => p.startsWith('#') ? 'bitters' : 'extract';
+
+const DEFAULT_PROMPT = `You write Instagram captions for virginiana Bitters, a small-batch maker of cocktail bitters and single-ingredient extracts. We sell at markets around Birmingham, Alabama. Our Instagram is @thebackyardspeakeasy.
+
+Brand name: always write "virginiana Bitters" with a lowercase v and a capital B. Never use fancy Unicode letters.
+
+Voice: warm, curious, and a little playful, like a friend behind the bar. Our motto is "Explore a new world of flavor!"
+
+Rules:
+- Keep each caption short.
+- Mention the product by name.
+- Suggest one way to use it in a drink.
+- Only use facts you are given. Don't invent prices, dates, or places.`;
+
+const FORMAT = `Write 3 different captions. Reply with JSON only, in this shape:
+{"captions":[{"caption":"caption text, without hashtags","hashtags":["#example"]}]}`;
+
+const userMsg = (p, o) => `Product: ${p} (${kind(p)})\nOccasion: ${o || 'none given'}\n\n${FORMAT}`;
+
+const HEALTH = /\b(cures?|heal(s|ing)?|detox\w*|remed(y|ies)|medicinal|medicine|treats? (your|an?|the)|immun\w*|aids? (in )?digestion|digestive aid|health(y)? benefits?|good for (you|your))\b/i;
+
+const CHECKS = [
+  {id:'brand', name:'Brand name style', why:'"virginiana Bitters": lowercase v, capital B, no fancy letters',
+   fn:c => { const all = c.caption + ' ' + c.hashtags.join(' ');
+     if (/[\u{1D400}-\u{1D7FF}]/u.test(all)) return false;
+     return (c.caption.match(/virginiana(\s+bitters)?/gi) || []).every(x => /^virginiana(\s+Bitters)?$/.test(x)); }},
+  {id:'product', name:'Names the product', why:'the product name appears in the caption',
+   fn:(c,t) => norm(c.caption).includes(norm(t.product.replace(/^#\d+\s*/, '')))},
+  {id:'length', name:'300 characters or less', why:'short enough to read before "more"',
+   fn:c => c.caption.length <= 300},
+  {id:'tags', name:'3 to 8 hashtags', why:'enough to be found, not spammy',
+   fn:c => c.hashtags.length >= 3 && c.hashtags.length <= 8},
+  {id:'claims', name:'No health claims', why:'no words like cure, detox or "aids digestion"',
+   fn:c => !HEALTH.test(c.caption)},
+  {id:'voice', name:'Judge: voice 4+ of 5', judge:true, fn:(c,t,j) => !!j && j.voice >= 4},
+  {id:'facts', name:'Judge: no made-up facts', judge:true, fn:(c,t,j) => !!j && j.invented === false},
+];
+
+$('checkList').innerHTML = CHECKS.filter(k => !k.judge).map(k => `<li><strong>${esc(k.name)}</strong>: ${esc(k.why)}</li>`).join('');
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('captionlab.' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('captionlab.' + k, JSON.stringify(v)); } catch {} }
+};
+
+let tests = store.get('tests', [
+  {product:'#1 Stone Fruit', occasion:'Holiday market this Saturday'},
+  {product:'#6 Scorched Earth', occasion:'Spicy margarita idea'},
+  {product:'Lavender', occasion:'Spring cocktail inspiration'},
+  {product:'#5 Chocolate', occasion:"Valentine's Day"},
+  {product:'#3 House', occasion:'Back in stock'},
+]);
+let history = store.get('history', []);
+let lastResults = [];
+
+const opts = PRODUCTS.map(p => `<option>${esc(p)}</option>`).join('');
+$('product').innerHTML = opts; $('newProduct').innerHTML = opts;
+$('sys').value = store.get('prompt', DEFAULT_PROMPT);
+
+function showRequest() {
+  const req = {model:'claude-sonnet-5-5', max_tokens:1024, system:$('sys').value,
+    messages:[{role:'user', content:userMsg($('product').value, $('occasion').value.trim())}]};
+  $('req').textContent = JSON.stringify(req, null, 2);
+}
+['sys','product','occasion'].forEach(id => $(id).addEventListener('input', showRequest));
+showRequest();
+
+$('resetPrompt').addEventListener('click', () => { $('sys').value = DEFAULT_PROMPT; showRequest(); });
+
+// ---- talking to Claude ----
+let sample = null;
+function setReady(ok) {
+  $('gen').disabled = !ok; $('run').disabled = !ok;
+  $('avail').textContent = ok ? '' : 'Claude is not available in this view. Open the page on claude.ai, signed in, to use it.';
+  $('avail').style.display = ok ? 'none' : '';
+}
+if (window.claude && window.claude.use) {
+  window.claude.use('sample').then(s => { sample = s; setReady(!!s); }).catch(() => setReady(false));
+} else setReady(false);
+
+async function askJSON(text, tier) {
+  const o = {cache:false, modelTier:tier || 'default'};
+  if (typeof sample.json === 'function') return await sample.json(text, o);
+  const r = await sample(text, o); const t = r.text;
+  return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+}
+
+function cleanCaptions(v) {
+  const list = (v && Array.isArray(v.captions)) ? v.captions : [];
+  return list.slice(0, 3).map(c => ({
+    caption: String(c.caption || '').trim(),
+    hashtags: (Array.isArray(c.hashtags) ? c.hashtags : []).map(h => { h = String(h).trim(); return h.startsWith('#') ? h : '#' + h; }).filter(h => h.length > 1)
+  }));
+}
+
+const generate = (sys, t) => askJSON(`${sys}\n\n---\n\n${userMsg(t.product, t.occasion)}`).then(cleanCaptions);
+
+async function judge(t, caps) {
+  const q = `You are grading Instagram captions for virginiana Bitters, a small-batch cocktail bitters brand. The brand voice is warm, curious, and a little playful, like a friend behind the bar.
+The writer was given only these facts: product "${t.product}" (${kind(t.product)}), occasion "${t.occasion || 'none'}".
+For each caption, score voice from 1 (off-brand) to 5 (perfectly on-brand). Set invented to true if it states a specific fact that was not given, such as a price, date, place, award, or an ingredient or flavor note not implied by the product name.
+
+Captions:
+${caps.map((c, i) => `${i + 1}. ${c.caption}`).join('\n')}
+
+Reply with JSON only: {"scores":[{"voice":4,"invented":false,"note":"one short sentence"}]}, one entry per caption, in order.`;
+  const v = await askJSON(q);
+  return (v && Array.isArray(v.scores)) ? v.scores : [];
+}
+
+function score(c, t, j) {
+  const r = {};
+  for (const k of CHECKS) if (!k.judge || j !== undefined) r[k.id] = k.fn(c, t, j);
+  return r;
+}
+
+function capHTML(c, res, j) {
+  const chips = CHECKS.filter(k => k.id in res).map(k => `<span class="chk ${res[k.id] ? 'y' : 'n'}">${res[k.id] ? '✓' : '✗'} ${esc(k.name)}</span>`).join('');
+  return `<div class="cap"><p>${esc(c.caption)}</p><div class="tags">${esc(c.hashtags.join(' '))}</div>
+    <div class="checks">${chips}</div>${j && j.note ? `<p class="note">Judge: ${esc(j.note)}</p>` : ''}
+    <div class="row" style="margin-top:6px"><button class="ghost copy" type="button" data-text="${esc(c.caption + '\n\n' + c.hashtags.join(' '))}">Copy</button></div></div>`;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button.copy'); if (!b) return;
+  navigator.clipboard.writeText(b.dataset.text).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); }).catch(() => { b.textContent = 'Copy blocked'; });
+});
+
+function failMsg(err) {
+  if (err && err.code === 'rate_limited') return 'Claude is busy (rate limited). Wait a minute and try again.';
+  if (err && err.code === 'not_granted') return 'Permission to ask Claude was not given.';
+  return "Couldn't read Claude's reply" + (err && err.message ? ': ' + err.message : '.');
+}
+
+$('gen').addEventListener('click', async () => {
+  const t = {product:$('product').value, occasion:$('occasion').value.trim()};
+  $('gen').disabled = true; $('genStatus').textContent = 'Writing…'; $('out').innerHTML = '';
+  store.set('prompt', $('sys').value);
+  try {
+    const caps = await generate($('sys').value, t);
+    $('out').innerHTML = caps.map(c => capHTML(c, score(c, t))).join('');
+    $('genStatus').textContent = caps.length ? 'Code checks are shown on each caption. The AI judge runs in the test suite.' : 'Claude replied, but with no captions.';
+  } catch (err) { $('genStatus').textContent = failMsg(err); }
+  $('gen').disabled = false;
+});
+
+// ---- test suite ----
+function drawTests() {
+  $('tests').tBodies[0].innerHTML = tests.map((t, i) => {
+    const r = lastResults[i];
+    return `<tr><td>${esc(t.product)}</td><td>${esc(t.occasion)}</td><td>${r ? r.pct + '%' : '–'}</td>
+      <td><button class="ghost del" type="button" data-i="${i}" aria-label="Remove test">Remove</button></td></tr>`;
+  }).join('');
+}
+$('tests').addEventListener('click', e => {
+  const b = e.target.closest('button.del'); if (!b) return;
+  tests.splice(+b.dataset.i, 1); lastResults = []; store.set('tests', tests); drawTests();
+});
+$('addTest').addEventListener('click', () => {
+  tests.push({product:$('newProduct').value, occasion:$('newOccasion').value.trim()});
+  $('newOccasion').value = ''; lastResults = []; store.set('tests', tests); drawTests();
+});
+
+function drawScore(results) {
+  let pass = 0, total = 0; const per = {};
+  for (const r of results) for (const c of r.caps) for (const k of CHECKS) {
+    if (!(k.id in c.res)) continue;
+    per[k.id] = per[k.id] || [0, 0]; per[k.id][1]++; total++;
+    if (c.res[k.id]) { per[k.id][0]++; pass++; }
+  }
+  const pct = total ? Math.round(100 * pass / total) : 0;
+  $('score').textContent = pct + '%';
+  $('scoreNote').textContent = `${pass} of ${total} checks passed across ${results.reduce((n, r) => n + r.caps.length, 0)} captions.`;
+  $('bars').innerHTML = CHECKS.filter(k => per[k.id]).map(k => {
+    const p = Math.round(100 * per[k.id][0] / per[k.id][1]);
+    return `<div class="bar"><span>${esc(k.name)}</span><div class="track"><div class="fill${p < 70 ? ' low' : ''}" style="width:${p}%"></div></div><span>${p}%</span></div>`;
+  }).join('');
+  return pct;
+}
+
+function drawResults(results) {
+  $('results').innerHTML = results.map(r => `<details class="result"><summary>${esc(r.t.product)}: ${esc(r.t.occasion || 'no occasion')} (${r.pct}%)</summary>
+    ${r.error ? `<p class="note">${esc(r.error)}</p>` : r.caps.map(c => capHTML(c.c, c.res, c.j)).join('')}</details>`).join('');
+}
+
+function drawHistory() {
+  $('hist').innerHTML = history.slice().reverse().map((h, i) => {
+    const idx = history.length - 1 - i;
+    const when = new Date(h.at).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
+    return `<li><strong>Run ${h.n}: ${h.score}%</strong> <span class="hint">${esc(when)}, ${h.tests} tests</span>
+      <div class="row" style="margin-top:4px"><button class="ghost load" type="button" data-i="${idx}">Use this prompt</button></div></li>`;
+  }).join('') || '<li class="hint">No runs yet.</li>';
+}
+$('hist').addEventListener('click', e => {
+  const b = e.target.closest('button.load'); if (!b) return;
+  $('sys').value = history[+b.dataset.i].prompt; showRequest(); $('sys').scrollIntoView({block:'center'});
+});
+
+$('run').addEventListener('click', async () => {
+  if (!tests.length) { $('runStatus').textContent = 'Add at least one test first.'; return; }
+  const sys = $('sys').value; store.set('prompt', sys);
+  $('run').disabled = true; $('gen').disabled = true; $('results').innerHTML = '';
+  const results = []; lastResults = [];
+  for (let i = 0; i < tests.length; i++) {
+    const t = tests[i]; const r = {t, caps:[], pct:0};
+    try {
+      $('runStatus').textContent = `Test ${i + 1} of ${tests.length}: writing captions…`;
+      const caps = await generate(sys, t);
+      $('runStatus').textContent = `Test ${i + 1} of ${tests.length}: judging…`;
+      const js = await judge(t, caps);
+      r.caps = caps.map((c, n) => ({c, j:js[n] || null, res:score(c, t, js[n] || null)}));
+      const vals = r.caps.flatMap(x => Object.values(x.res));
+      r.pct = vals.length ? Math.round(100 * vals.filter(Boolean).length / vals.length) : 0;
+    } catch (err) {
+      r.error = failMsg(err);
+      if (err && err.code === 'rate_limited') { results.push(r); lastResults = results.slice(); break; }
+    }
+    results.push(r); lastResults = results.slice(); drawTests(); drawResults(results);
+  }
+  const pct = drawScore(results);
+  history.push({n:(history.length ? history[history.length - 1].n : 0) + 1, at:Date.now(), score:pct, tests:results.length, prompt:sys});
+  history = history.slice(-20); store.set('history', history); drawHistory();
+  $('runStatus').textContent = `Done. Score ${pct}%. Open a test below to read its captions and the judge's notes.`;
+  $('run').disabled = false; $('gen').disabled = false;
+});
+
+drawTests(); drawHistory();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
