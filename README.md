@@ -34,7 +34,7 @@ Caption Lab is a single HTML file with no build step. It calls Claude through th
 
 - How to create more robust prompts to get AI to deliver results that fit my real-world needs.
 - How to tweak prompts to move closer to my expectations.
-- Ran multiple tests, including making the testing more robust (the first test finished at 98% because the test wasn't robust enough).  Subsequent tests saw scores go down as the testing got more robust, but not the test data (down to 79%).  The final test with more robust testing and test data saw a score of 97%.
+- A high score can mean the test is too easy.  I ran multiple tests, including making the testing more robust (the first test finished at 98% because the test wasn't robust enough).  Subsequent tests saw scores go down as the testing got more robust, but not the test data (down to 79%).  The final test with more robust testing and test data saw a score of 97%.
 
 <!-- Write this part yourself, in your own words, after you've run the exercises.
      For example: your baseline score, what you changed in the prompt, how the
