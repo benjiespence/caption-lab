@@ -32,6 +32,9 @@ Caption Lab is a single HTML file with no build step. It calls Claude through th
 
 ## What I learned
 
+- How to create more robust prompts to get AI to deliver results that fit my real-world needs.
+- How to tweak prompts to move closer to my expectations.
+
 <!-- Write this part yourself, in your own words, after you've run the exercises.
      For example: your baseline score, what you changed in the prompt, how the
      score moved, and anything surprising about the AI judge. -->
